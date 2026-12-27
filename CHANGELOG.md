@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Features
+- **rules:** cláusula de desacoplamento dos workflows mecanizada — nova §11 e regra GOSPLAN-016 `CI-WORKFLOW-DECOUPLING` em `rules.toml` e locale pt-br (closes #32)
+
+### Features
 - **rules:** regras de contrato de API mecanizadas — GOSPLAN-014 (provedor OpenAPI 3.1) e GOSPLAN-015 (consumidor com snapshot `docs/external` e `deny_unknown_fields`) em `rules.toml` e locale pt-br (closes #30)
 
 ### Documentation

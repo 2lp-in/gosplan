@@ -79,3 +79,8 @@ description = "Contrato de consumidor (§6): snapshot versionado em docs/externa
 ERR_CONSUMER_SNAPSHOT_YML_CONCURRENT = "Arquivo de snapshot concorrente '{file}' é proibido: snapshots de consumidor em docs/external devem usar .yaml"
 ERR_CONSUMER_SNAPSHOT_MISSING = "Snapshot de consumidor ausente: docs/external deve conter ao menos um snapshot .yaml versionado"
 ERR_CONSUMER_STRICT_DESERIALIZATION_MISSING = "O código do consumidor deve usar deserialização estrita (deny_unknown_fields) quando existe snapshot em docs/external"
+[rules.GOSPLAN-016]
+description = "Desacoplamento dos workflows (§11): a superfície de checks de clone (.github/workflows/ci.yml) mantém a guarda de servidor canônica e nenhum endereço da infraestrutura do operador (*.2lp.in) hardcoded; endpoints vêm de variáveis do repo ou do contexto do repo, variável ausente pula verde"
+[rules.GOSPLAN-016.messages]
+ERR_CI_SERVER_GUARD_MISSING = "O workflow voltado a clones '{file}' deve manter a guarda de servidor canônica (github.server_url)"
+ERR_CI_OPERATOR_ADDRESS_HARDCODED = "O workflow '{file}' contém endereço hardcoded da infraestrutura do operador (*.2lp.in); use variáveis do repo ou o contexto do repo e pule verde quando ausente"
