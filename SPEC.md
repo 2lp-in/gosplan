@@ -41,7 +41,7 @@ Aplica-se a qualquer alteração de código de produção, novas capacidades fun
 6. **Fase 6 (Refactor):** Melhoria da legibilidade, performance e desacoplamento com testes 100% verdes.
 7. **Fase 7 (Mutation Test):** Execução de testes de mutação para aferir que os testes quebram se a lógica for corrompida. A Fase 7 é **obrigatória para `fix` e para código de domínio**; nos demais casos do ciclo completo, é condicional.
 8. **Fase 8 (Fast Local Hygiene):** Execução de formatadores determinísticos (`fmt --check`) e linters estáticos (`-D warnings`).
-9. **Fase 9 (Finish & Close):** Commit de encerramento contendo o Laudo Textual obrigatório estruturado (`[Summary]:` [ou `[Resumo]:`], `[Solution]:` [ou `[Solução]:`], `[Rejected Decisions]:` [ou `[Decisões Recusadas]:`] detalhando trade-offs e alternativas descartadas, `[Validation]:` [ou `[Validação]:`]) com teto de $\ge 15$ linhas e tag `(closes #<id> - ph9)`, merge na branch canônica e fechamento da issue na forja com a postagem integral do Laudo.
+9. **Fase 9 (Finish & Close):** Commit de encerramento contendo o Laudo Textual obrigatório estruturado (`[Summary]:` [ou `[Resumo]:`], `[Solution]:` [ou `[Solução]:`], `[Rejected Decisions]:` [ou `[Decisões Recusadas]:`] detalhando trade-offs e alternativas descartadas, `[Validation]:` [ou `[Validação]:`]) com teto de $\ge 15$ linhas e tag `(closes #<id> - ph9)`, merge na branch canônica e fechamento da issue na forja com a postagem integral do Laudo. **Esta é a definição única do laudo da Fase 9 para todo o ecossistema** (ver §3.8): nenhuma outra camada a redefine — a GOST (§5.1) e a validação do Maestro (`cccp`) remetem a esta definição e à regra GOSPLAN-003, e divergência de validador contra ela é não conformidade do validador, não definição alternativa.
 
 ### 3.2 Ciclo Curto (*Short*): `docs`, `style`
 Aplica-se exclusivamente a alterações documentais, traduções, ajustes tipográficos e padronização visual de código. Por não envolver lógica de negócio, é isento de testes Red/Green e de mutação:
@@ -110,6 +110,22 @@ Os tipos envolvidos — épico, ticket agregador e ticket secundário — estão
 4. **Execução subticket a subticket:** Cada subticket é uma entrega atômica com ciclo DD-TDD completo e laudo próprio de Fase 9. É proibido comitar fases referenciando o épico ou o agregador: o histórico git permanece 100% atômico, vinculado exclusivamente aos subtickets de entrega.
 5. **Fechamento consolidado:** O épico fecha **exclusivamente via tracker**, somente após a conclusão e o fechamento de todos os subtickets vinculados, com **laudo consolidado** postado no encerramento — construído a partir dos laudos de Fase 9 dos subtickets, que o consolidado referencia um a um. É no fechamento que a branch de integração se integra à `main` e o canal alpha se encerra, promovendo o resultado ao canal estável.
 
+### 3.8 Definição Única do Laudo da Fase 9 e Taxonomia Mecanizável de Tickets
+
+**Definição única do laudo (vale a da GOSPLAN).** O laudo da Fase 9 tem exatamente uma definição normativa, a desta camada: quatro seções obrigatórias — Resumo (Summary), Solução (Solution), Decisões Recusadas (Rejected Decisions) e Validação (Validation) — em corpo de **no mínimo 15 linhas**, encerrando com a tag `(closes #<id> - ph9)` e postagem integral no fechamento do ticket na forja. É a definição já enunciada no §3.1 (Fase 9) e mecanizada pela regra de catálogo **GOSPLAN-003**. As demais camadas **apontam** para ela e não a redefinem: onde a GOST (§5.1) ou a documentação do Maestro (`cccp`) mencionarem o laudo, vale esta definição; critério divergente em validador (por exemplo, mínimo de caracteres ou subconjunto de seções) é defeito de conformidade do validador a corrigir contra a GOSPLAN-003, nunca uma segunda definição.
+
+**Taxonomia mecanizável — o mecânico e o julgamento, separados.** Da taxonomia de tickets (§3.5 e §3.7, definições formais na GOST §5.4), cada elemento declara aqui o seu regime de verificação, sem fingir cobertura onde ela não existe:
+
+| Elemento | Regime | Verificação |
+| :--- | :--- | :--- |
+| Agregador obrigatório com **3 ou mais** tickets dependentes entre si | **Mecânico** | Contagem objetiva dos membros dependentes do plano na forja: atingido o gatilho de 3, o agregador é anterior aos membros (§3.5). |
+| Subticket com referência ao pai na forma literal **`Pai: #<id>`** | **Mecânico** | Presença literal da referência no corpo do subticket e correspondência com o agregador/épico que o lista. |
+| **Lista viva** de membros no agregador/épico, com o estado de cada membro | **Mecânico** | Presença da lista no corpo e atualização a cada abertura ou fechamento de membro (§3.7). |
+| Histórico atômico: commits de fase referenciam **somente** o ticket de entrega da própria branch, nunca o agregador ou o épico | **Mecânico** | Regra de catálogo **GOSPLAN-013** (`commit-msg`): a referência `(ref #<id>)`/`(closes #<id>)` do commit deve ser a do ticket da branch. |
+| Fechamento do agregador/épico somente após todos os membros, exclusivamente via tracker, com laudo consolidado | **Mecânico** | Estado dos membros na forja no ato do fechamento (§3.7, item 5). |
+| Identificar **se** dois tickets são dependentes entre si, e onde passa a fronteira de um plano | **Julgamento** | Decisão de planejamento de quem decompõe o plano; **nenhuma regra de catálogo a verifica** e nenhum mecanismo finge cobri-la — registra-se a decomposição adotada no corpo do agregador. |
+| Classificar um empreendimento como épico (porte e infraestrutura de entrega própria) além dos critérios formais | **Julgamento** | Idem: a parte formal (CI e deploy próprios) é conferível; a decisão de porte é julgamento registrado no corpo do épico. |
+
 ---
 
 ## 4. O Protocolo do Dia Zero (Gênese / Ticket #1)
@@ -144,6 +160,9 @@ Para mitigar quebras silenciosas e garantir resiliência e fail-fast em sistemas
 2. **Padrão Consumidor (`docs/external/<provedor>.yaml`):**
    - Todo serviço ou ferramenta consumidora de APIs (internas ou forjas de terceiros como Forgejo, GitHub, SourceHut) DEVE versionar o snapshot contratual esperado em `docs/external/<provedor>.yaml`.
    - O cliente de consumo DEVE adotar deserialização estrita com *fail-fast* (ex.: `#[serde(deny_unknown_fields)]`), garantindo que campos ausentes ou corrompidos falhem ruidosamente na entrada.
+4. **Mecanização no Catálogo (verificação mecânica desta seção):**
+   - **GOSPLAN-014 (`project`):** existindo contrato de provedor, ele é o arquivo canônico único `docs/openapi.yaml` (vedado o concorrente `docs/openapi.yml`, unicidade canônica), declara `openapi: 3.1` e contém `paths:` — a derivação *type-first* e a geração/validação nos testes de integração são o rito que produz o arquivo; a regra confere a forma publicada do contrato.
+   - **GOSPLAN-015 (`project`):** existindo consumo de API, o snapshot vive em `docs/external/` com ao menos um arquivo `.yaml` (vedado `.yml` concorrente) e o código do consumidor contém deserialização estrita (`deny_unknown_fields`) — sem snapshot versionado ou sem deserialização estrita, a conformidade falha ruidosamente (fail-fast).
 3. **Propagação Automatizada em Cascata:**
    - O gestor de CD e orquestração contínua (Kombinat) DEVE incluir atualizações de `docs/openapi.yaml` a montante no ciclo de propagação automática em cascata, sincronizando `docs/external/<provedor>.yaml` nos repositórios a jusante e disparando seus testes de conformidade.
 
@@ -179,7 +198,7 @@ Para mitigar quebras silenciosas e garantir resiliência e fail-fast em sistemas
 
 ---
 
-## 10. Catálogo Canônico de Diretrizes Estratégicas (GOSPLAN-001 a GOSPLAN-012)
+## 10. Catálogo Canônico de Diretrizes Estratégicas (GOSPLAN-001 a GOSPLAN-016)
 
 | ID | Nome Canônico | Escopo | Severidade | Descrição Sumária |
 | :--- | :--- | :--- | :--- | :--- |
@@ -195,6 +214,10 @@ Para mitigar quebras silenciosas e garantir resiliência e fail-fast em sistemas
 | **GOSPLAN-010** | `I18N-DOCS-TOPOLOGY` | `project` | `warn` | Topologia multilíngue em subdiretórios `/<lang>/` para documentação internacionalizada. |
 | **GOSPLAN-011** | `REMOTES-AND-INBOX-QUARANTINE` | `project` | `error` | Forja canônica única, push desativado em mirrors e quarentena de branches em `inbox/`. |
 | **GOSPLAN-012** | `RED-PROOF-GATE` | `git-history` | `error` | Portão da prova de vermelho: branch de ciclo completo (`feat`, `fix`, `perf`, `refactor`) com commit de Fase 5 exige commit de Fase 4 anterior do mesmo ticket; teste sem asserção não produz vermelho válido. |
+| **GOSPLAN-013** | `TICKET-TAXONOMY-ATOMIC-REFERENCE` | `commit-msg` | `error` | Histórico atômico da taxonomia (§3.8): o commit referencia somente o ticket de entrega da própria branch (`ref #<id>`/`closes #<id>` da branch); referenciar agregador, épico ou outro ticket no commit é não conformidade. |
+| **GOSPLAN-014** | `PROVIDER-OPENAPI-31-TYPE-FIRST` | `project` | `error` | Contrato de provedor (§6): `docs/openapi.yaml` canônico único (sem `docs/openapi.yml` concorrente), declarando OpenAPI 3.1 e `paths:`. |
+| **GOSPLAN-015** | `CONSUMER-EXTERNAL-SNAPSHOT-STRICT` | `project` | `error` | Contrato de consumidor (§6): snapshot versionado em `docs/external/*.yaml` e deserialização estrita (`deny_unknown_fields`) presente no código do consumidor. |
+| **GOSPLAN-016** | `CI-WORKFLOW-DECOUPLING` | `project` | `error` | Workflows desacoplados da infraestrutura do operador (§11): a superfície de checks de clone (`.github/workflows/ci.yml`) tem guarda de servidor canônica e nenhum endereço da infraestrutura do operador (`*.2lp.in`) hardcoded. |
 
 ### 10.1 Severidades em Camadas do Catálogo
 
@@ -214,3 +237,17 @@ As severidades abaixo aplicam a diretriz em camadas da GOST (§17): `error` é r
 | **GOSPLAN-010** | `error` | **`warn`** | Forma documental: a topologia multilíngue organiza a apresentação da documentação; divergência não quebra ciclo, anatomia mínima, segurança nem contrato. Bloqueio só por promoção em auditoria periódica. |
 | **GOSPLAN-011** | `error` | `error` | (c) Espelho com push ativo é risco de segurança e de fronteira da forja canônica. |
 | **GOSPLAN-012** | `error` | `error` | (a) Fase 5 sem prova de vermelho anterior anula o portão central do ciclo completo. |
+| **GOSPLAN-013** | — | `error` | (a) Commit que referencia agregador, épico ou outro ticket rompe a atomicidade do histórico e a rastreabilidade ticket–branch–ciclo da taxonomia (§3.8). |
+| **GOSPLAN-014** | — | `error` | (d) O contrato OpenAPI 3.1 do provedor é contrato com consumidores e com as demais camadas; versão ou nome de arquivo divergente quebra o consumo em cascata. |
+| **GOSPLAN-015** | — | `error` | (d) Snapshot de consumidor sem versionamento ou sem deserialização estrita admite quebra silenciosa de contrato, contra o fail-fast do §6. |
+| **GOSPLAN-016** | — | `error` | (b)+(d) Workflow acoplado à infraestrutura do operador quebra o contrato de clone da fábrica (§11): quem clona sem a infraestrutura tem direito à esteira verde. |
+---
+
+## 11. Desacoplamento dos Workflows da Infraestrutura do Operador
+
+Decisão estratégica registrada em 2026-12-21: os workflows de CI da fábrica são artefatos do projeto, não da infraestrutura de quem o opera no momento.
+
+1. **Nada de endereço do operador hardcoded:** endereços de serviços da fábrica (ex.: Gossnab), registros de imagem, nomes de imagem e destinos de artefato vêm de **variáveis do repositório** ou do **contexto do próprio repositório** (`github.repository` e derivados). Endereço da infraestrutura do operador escrito literalmente no workflow é não conformidade.
+2. **Skip verde:** passo que depende de variável não configurada é **pulado como verde** (skip ≠ falha) — a ausência da infraestrutura do operador nunca reprova a esteira de quem só clonou o projeto.
+3. **Verificação de conformidade — clone limpo verde:** um clone limpo do repositório, **sem nenhuma variável da fábrica configurada**, executa a esteira e ela termina **verde**. É este o teste da cláusula: se o clone limpo precisa da infraestrutura do operador para passar, o workflow está acoplado e a cláusula está violada.
+4. **Mecanização:** a regra de catálogo **GOSPLAN-016** (`project`) confere a superfície de checks voltada a clones (`.github/workflows/ci.yml`): guarda de servidor canônica presente e nenhum endereço `*.2lp.in` da infraestrutura do operador no arquivo. Os números GOSPLAN-014 e GOSPLAN-015 são do ciclo do ticket #30 (contratos de API, §6), já mergeado.
