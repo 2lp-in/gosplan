@@ -7,6 +7,7 @@
 
 ### Documentation
 - **spec:** definição única do laudo ph9 e taxonomia mecanizável de tickets — nova §3.8 e regra GOSPLAN-013 (closes #29)
+- **docs:** card social atualizado pro modelo novo da Banca — `assets/banner.png` e `site/assets/banner.png` idênticos ao banner novo da Banca (1200×630, temático, só nome + tagline, sem badges nem URLs) (closes #33)
 
 ## [0.1.2] - 2026-12-21
 
@@ -55,6 +56,7 @@
 - **spec:** severidades do catálogo reclassificadas pela diretriz em camadas — GOSPLAN-008 e GOSPLAN-010 para warn, demais mantidas em error (§10.1) (closes #18)
 - **spec:** rito de épicos e subtickets detalhado — nascimento, decomposição total, ligação e fechamento consolidado (nova §3.7) (closes #17)
 - **spec:** rito do Dia Zero atualizado — 3 passos (forja, ticket de inauguração, gossnab new com verificação prévia e cccp start 1 antes do primeiro arquivo) (§4) (closes #20)
+- **docs:** rodapé do site e fecho do README alinhados à forma canônica de duas linhas (LILYA-002) — site com `gosplan v0.1.2` e licença, README sem versão e com link relativo `(LICENSE)` (closes #37)
 
 ## [0.1.0] - 2026-12-15
 
