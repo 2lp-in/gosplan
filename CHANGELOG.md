@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Maintenance
+- **catalog:** `.gost/rules.toml` compilado gerado a partir do catálogo de raiz (12 regras GOSPLAN, paridade integral de campos e severidades), exceção `!.gost/rules.toml` no `.gitignore` e teste de paridade `tests/test_gost_rules_compiled.sh` — GOSPLAN entra no caminho de cascata/`assemble` (closes #31)
+
 ## [0.1.2] - 2026-12-21
 
 ### Maintenance
