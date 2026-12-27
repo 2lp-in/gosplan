@@ -65,3 +65,9 @@ ERR_RED_PROOF_MISSING = "A branch '{branch}' possui commit de Fase 5 sem commit 
 description = "Taxonomia atômica de tickets (§3.8): o commit de fase referencia somente o ticket de entrega da própria branch, nunca agregador, épico ou outro ticket"
 [rules.GOSPLAN-013.messages]
 ERR_NON_ATOMIC_TICKET_REFERENCE = "O cabeçalho '{header}' referencia ticket diverso do ticket de entrega da branch '{branch}' (histórico atômico: agregador/épico nunca são referenciados por commits de fase)"
+
+[rules.GOSPLAN-016]
+description = "Desacoplamento dos workflows (§11): a superfície de checks de clone (.github/workflows/ci.yml) mantém a guarda de servidor canônica e nenhum endereço da infraestrutura do operador (*.2lp.in) hardcoded; endpoints vêm de variáveis do repo ou do contexto do repo, variável ausente pula verde"
+[rules.GOSPLAN-016.messages]
+ERR_CI_SERVER_GUARD_MISSING = "O workflow voltado a clones '{file}' deve manter a guarda de servidor canônica (github.server_url)"
+ERR_CI_OPERATOR_ADDRESS_HARDCODED = "O workflow '{file}' contém endereço hardcoded da infraestrutura do operador (*.2lp.in); use variáveis do repo ou o contexto do repo e pule verde quando ausente"
