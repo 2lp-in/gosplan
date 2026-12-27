@@ -60,3 +60,22 @@ ERR_REMOTE_MIRROR_PUSH_ACTIVE = "O espelho remoto '{remote}' deve ter a URL de p
 description = "Portão da prova de vermelho: branches de ciclo completo (feat, fix, perf, refactor) com commit de Fase 5 exigem commit de Fase 4 anterior do mesmo ticket"
 [rules.GOSPLAN-012.messages]
 ERR_RED_PROOF_MISSING = "A branch '{branch}' possui commit de Fase 5 sem commit anterior de Fase 4 (prova de vermelho) do mesmo ticket"
+
+[rules.GOSPLAN-013]
+description = "Taxonomia atômica de tickets (§3.8): o commit de fase referencia somente o ticket de entrega da própria branch, nunca agregador, épico ou outro ticket"
+[rules.GOSPLAN-013.messages]
+ERR_NON_ATOMIC_TICKET_REFERENCE = "O cabeçalho '{header}' referencia ticket diverso do ticket de entrega da branch '{branch}' (histórico atômico: agregador/épico nunca são referenciados por commits de fase)"
+
+[rules.GOSPLAN-014]
+description = "Contrato de provedor (§6): docs/openapi.yaml canônico único, declarando OpenAPI 3.1 e paths:"
+[rules.GOSPLAN-014.messages]
+ERR_PROVIDER_OPENAPI_YML_CONCURRENT = "Arquivo de contrato concorrente '{file}' é proibido: o contrato canônico do provedor é docs/openapi.yaml"
+ERR_PROVIDER_OPENAPI_NOT_31 = "O contrato do provedor '{file}' deve declarar OpenAPI 3.1 ('openapi: 3.1')"
+ERR_PROVIDER_OPENAPI_PATHS_MISSING = "O contrato do provedor '{file}' deve conter 'paths:'"
+
+[rules.GOSPLAN-015]
+description = "Contrato de consumidor (§6): snapshot versionado em docs/external/*.yaml e deserialização estrita (deny_unknown_fields) no código do consumidor"
+[rules.GOSPLAN-015.messages]
+ERR_CONSUMER_SNAPSHOT_YML_CONCURRENT = "Arquivo de snapshot concorrente '{file}' é proibido: snapshots de consumidor em docs/external devem usar .yaml"
+ERR_CONSUMER_SNAPSHOT_MISSING = "Snapshot de consumidor ausente: docs/external deve conter ao menos um snapshot .yaml versionado"
+ERR_CONSUMER_STRICT_DESERIALIZATION_MISSING = "O código do consumidor deve usar deserialização estrita (deny_unknown_fields) quando existe snapshot em docs/external"
