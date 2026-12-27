@@ -12,6 +12,9 @@
 - **spec:** definição única do laudo ph9 e taxonomia mecanizável de tickets — nova §3.8 e regra GOSPLAN-013 (closes #29)
 - **docs:** card social atualizado pro modelo novo da Banca — `assets/banner.png` e `site/assets/banner.png` idênticos ao banner novo da Banca (1200×630, temático, só nome + tagline, sem badges nem URLs) (closes #33)
 
+### Maintenance
+- **catalog:** `.gost/rules.toml` compilado gerado a partir do catálogo de raiz (16 regras GOSPLAN, paridade integral de campos e severidades), exceção `!.gost/rules.toml` no `.gitignore` e teste de paridade `tests/test_gost_rules_compiled.sh` — GOSPLAN entra no caminho de cascata/`assemble` (closes #31)
+
 ## [0.1.2] - 2026-12-21
 
 ### Maintenance

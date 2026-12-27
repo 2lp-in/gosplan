@@ -11,6 +11,7 @@
 .gost/*
 !.gost/metadata.json
 !.gost/delivery.toml
+!.gost/rules.toml
 
 # Cloudflare Wrangler
 .wrangler/
