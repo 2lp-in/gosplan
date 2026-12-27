@@ -198,7 +198,7 @@ Para mitigar quebras silenciosas e garantir resiliência e fail-fast em sistemas
 
 ---
 
-## 10. Catálogo Canônico de Diretrizes Estratégicas (GOSPLAN-001 a GOSPLAN-015)
+## 10. Catálogo Canônico de Diretrizes Estratégicas (GOSPLAN-001 a GOSPLAN-016)
 
 | ID | Nome Canônico | Escopo | Severidade | Descrição Sumária |
 | :--- | :--- | :--- | :--- | :--- |
@@ -217,6 +217,7 @@ Para mitigar quebras silenciosas e garantir resiliência e fail-fast em sistemas
 | **GOSPLAN-013** | `TICKET-TAXONOMY-ATOMIC-REFERENCE` | `commit-msg` | `error` | Histórico atômico da taxonomia (§3.8): o commit referencia somente o ticket de entrega da própria branch (`ref #<id>`/`closes #<id>` da branch); referenciar agregador, épico ou outro ticket no commit é não conformidade. |
 | **GOSPLAN-014** | `PROVIDER-OPENAPI-31-TYPE-FIRST` | `project` | `error` | Contrato de provedor (§6): `docs/openapi.yaml` canônico único (sem `docs/openapi.yml` concorrente), declarando OpenAPI 3.1 e `paths:`. |
 | **GOSPLAN-015** | `CONSUMER-EXTERNAL-SNAPSHOT-STRICT` | `project` | `error` | Contrato de consumidor (§6): snapshot versionado em `docs/external/*.yaml` e deserialização estrita (`deny_unknown_fields`) presente no código do consumidor. |
+| **GOSPLAN-016** | `CI-WORKFLOW-DECOUPLING` | `project` | `error` | Workflows desacoplados da infraestrutura do operador (§11): a superfície de checks de clone (`.github/workflows/ci.yml`) tem guarda de servidor canônica e nenhum endereço da infraestrutura do operador (`*.2lp.in`) hardcoded. |
 
 ### 10.1 Severidades em Camadas do Catálogo
 
@@ -239,3 +240,14 @@ As severidades abaixo aplicam a diretriz em camadas da GOST (§17): `error` é r
 | **GOSPLAN-013** | — | `error` | (a) Commit que referencia agregador, épico ou outro ticket rompe a atomicidade do histórico e a rastreabilidade ticket–branch–ciclo da taxonomia (§3.8). |
 | **GOSPLAN-014** | — | `error` | (d) O contrato OpenAPI 3.1 do provedor é contrato com consumidores e com as demais camadas; versão ou nome de arquivo divergente quebra o consumo em cascata. |
 | **GOSPLAN-015** | — | `error` | (d) Snapshot de consumidor sem versionamento ou sem deserialização estrita admite quebra silenciosa de contrato, contra o fail-fast do §6. |
+| **GOSPLAN-016** | — | `error` | (b)+(d) Workflow acoplado à infraestrutura do operador quebra o contrato de clone da fábrica (§11): quem clona sem a infraestrutura tem direito à esteira verde. |
+---
+
+## 11. Desacoplamento dos Workflows da Infraestrutura do Operador
+
+Decisão estratégica registrada em 2026-12-21: os workflows de CI da fábrica são artefatos do projeto, não da infraestrutura de quem o opera no momento.
+
+1. **Nada de endereço do operador hardcoded:** endereços de serviços da fábrica (ex.: Gossnab), registros de imagem, nomes de imagem e destinos de artefato vêm de **variáveis do repositório** ou do **contexto do próprio repositório** (`github.repository` e derivados). Endereço da infraestrutura do operador escrito literalmente no workflow é não conformidade.
+2. **Skip verde:** passo que depende de variável não configurada é **pulado como verde** (skip ≠ falha) — a ausência da infraestrutura do operador nunca reprova a esteira de quem só clonou o projeto.
+3. **Verificação de conformidade — clone limpo verde:** um clone limpo do repositório, **sem nenhuma variável da fábrica configurada**, executa a esteira e ela termina **verde**. É este o teste da cláusula: se o clone limpo precisa da infraestrutura do operador para passar, o workflow está acoplado e a cláusula está violada.
+4. **Mecanização:** a regra de catálogo **GOSPLAN-016** (`project`) confere a superfície de checks voltada a clones (`.github/workflows/ci.yml`): guarda de servidor canônica presente e nenhum endereço `*.2lp.in` da infraestrutura do operador no arquivo. Os números GOSPLAN-014 e GOSPLAN-015 são do ciclo do ticket #30 (contratos de API, §6), já mergeado.

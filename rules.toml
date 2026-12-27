@@ -354,3 +354,25 @@ return true
 ERR_CONSUMER_SNAPSHOT_YML_CONCURRENT = "Concurrent snapshot file '{file}' is forbidden: consumer snapshots in docs/external must use .yaml"
 ERR_CONSUMER_SNAPSHOT_MISSING = "Consumer snapshot missing: docs/external must contain at least one versioned .yaml snapshot"
 ERR_CONSUMER_STRICT_DESERIALIZATION_MISSING = "Consumer code must use strict deserialization (deny_unknown_fields) when a docs/external snapshot exists"
+[rules.GOSPLAN-016]
+name = "CI-WORKFLOW-DECOUPLING"
+severity = "error"
+scope = "project"
+docs_url = "https://gosplan.2lp.in/1.3.0/rules/GOSPLAN-016"
+description = "Workflow decoupling (SPEC 11): clone-facing checks surface (.github/workflows/ci.yml) keeps the canonical server guard and no hardcoded operator infrastructure address (*.2lp.in); operator endpoints come from repo variables or repo context, missing variables skip green"
+script = '''
+local ci_path = ".github/workflows/ci.yml"
+if gost.file_exists(ci_path) then
+    local content = gost.read_file(ci_path) or ""
+    if not content:match("github%.server_url") then
+        return false, "ERR_CI_SERVER_GUARD_MISSING", { file = ci_path }
+    end
+    if content:match("2lp%.in") then
+        return false, "ERR_CI_OPERATOR_ADDRESS_HARDCODED", { file = ci_path }
+    end
+end
+return true
+'''
+[rules.GOSPLAN-016.messages]
+ERR_CI_SERVER_GUARD_MISSING = "Clone-facing workflow '{file}' must keep the canonical server guard (github.server_url)"
+ERR_CI_OPERATOR_ADDRESS_HARDCODED = "Workflow '{file}' contains a hardcoded operator infrastructure address (*.2lp.in); use repo variables or repo context and skip green when unset"
