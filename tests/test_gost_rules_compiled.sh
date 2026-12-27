@@ -30,7 +30,7 @@ echo "================================================================="
 check "1. Verificando existência do rules.toml de raiz" test -f "$ROOT_RULES"
 check "2. Verificando existência do .gost/rules.toml compilado" test -f "$COMPILED_RULES"
 
-check "3. Verificando paridade integral raiz × compilado (12 regras, campos e severidades)" python3 -c '
+check "3. Verificando paridade integral raiz × compilado (15 regras, campos e severidades)" python3 -c '
 import tomllib
 
 with open("rules.toml", "rb") as f:
@@ -38,7 +38,7 @@ with open("rules.toml", "rb") as f:
 with open(".gost/rules.toml", "rb") as f:
     compiled = tomllib.load(f).get("rules", {})
 
-assert len(compiled) == 12, f"Compilado deve conter 12 regras, obtido: {len(compiled)}"
+assert len(compiled) == 15, f"Compilado deve conter 15 regras, obtido: {len(compiled)}"
 assert compiled == root, "Compilado .gost/rules.toml diverge do catálogo de raiz"
 for r_id, r_data in compiled.items():
     assert r_data.get("severity") in ("error", "warn"), f"Severidade inválida em {r_id}"
@@ -68,7 +68,7 @@ with open("rules.toml", "rb") as f:
     root = tomllib.load(f).get("rules", {})
 mutant = copy.deepcopy(root)
 del mutant["GOSPLAN-012"]
-assert len(mutant) == 11 and mutant != root, "Deveria detectar a ausência de GOSPLAN-012"
+assert len(mutant) == 14 and mutant != root, "Deveria detectar a ausência de GOSPLAN-012"
 '
 
 echo "================================================================="
