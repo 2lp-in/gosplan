@@ -1,13 +1,19 @@
-name: "CI / Checks (GitHub)"
+name: "CI"
 
-# Espelho de checks do .forgejo/workflows/ci.yml para o GitHub:
-# so o job de checks roda aqui; publish/deploy seguem em casa.
-# Desacoplado da infra: nenhum endereco de infra neste arquivo.
+# CI do GOSPLAN — checks em PR e push de main; publicação do site
+# somente em tag v* (gost#57), pelo modelo ci_ready (lumen/gost#109,
+# GOST §10.9): o job publish-site anexa o bundle à release da tag e o
+# job final notify publica o manifesto ci-manifest.json na release
+# latest e avisa o Gossnab, que valida e despacha pro Kombinat
+# entregar. Desacoplado da infra: nenhum endereço de infra neste
+# arquivo; endpoint/audiência do Gossnab vêm de variáveis do repo.
 
 on:
   push:
     branches:
       - main
+    tags:
+      - 'v*'
   pull_request:
   workflow_dispatch:
 
@@ -35,3 +41,98 @@ jobs:
             cccp check --strict
           fi
           echo "All normative technical specifications and tests passed."
+
+  # Monta o bundle do site (o mesmo site.tar.gz que o
+  # `cccp package upload site` produz) e publica como asset da
+  # release da tag, emitindo o descritor que o notify monta em
+  # manifesto. Runner padrão (tem `gh` e `jq`); nenhum segredo além
+  # do GITHUB_TOKEN.
+  publish-site:
+    name: "Publish Site Bundle to GitHub Release"
+    needs: [test]
+    if: github.server_url == 'https://github.com' && success() && startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Build Site Bundle"
+        run: tar -czf site.tar.gz -C site .
+
+      - name: "Publish Bundle to Tag Release"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REL="${GITHUB_REF_NAME}"
+          gh release view "$REL" >/dev/null 2>&1 || gh release create "$REL" --title "gosplan $REL"
+          gh release upload "$REL" site.tar.gz --clobber
+
+      - name: "Generate Artifact Descriptor"
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p descriptors
+          digest="sha256:$(sha256sum site.tar.gz | cut -d' ' -f1)"
+          jq -n --arg type "site" --arg name "site.tar.gz" --arg version "$VERSION" \
+            --arg location "https://github.com/${{ github.repository }}/releases/download/${GITHUB_REF_NAME}/site.tar.gz" \
+            --arg digest "$digest" \
+            '{type: $type, name: $name, version: $version, location: $location, digest: $digest}' \
+            > descriptors/site.tar.gz.json
+          cat descriptors/site.tar.gz.json
+
+      - name: "Upload descriptor"
+        uses: actions/upload-artifact@v4
+        with:
+          name: descriptor-gosplan
+          path: descriptors/*.json
+          if-no-files-found: error
+
+  notify:
+    # Fase final canônica (gossnab#112): avisa o Gossnab uma
+    # única vez por (repo, SHA), com o manifesto de artefatos.
+    # Autenticação pelo token OIDC efêmero do run (gossnab#120 —
+    # sem segredo de notify em repo nenhum) e endpoint/audiência
+    # por variável do repo (gossnab#124): sem as variáveis, o job
+    # é pulado como verde e um clone sem a infra roda a esteira
+    # inteira verde.
+    needs: [test, publish-site]
+    if: success() && vars.GOSSNAB_URL != '' && vars.GOSSNAB_AUDIENCE != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Baixar os descritores dos artefatos
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: descriptor-*
+          path: descriptors
+          merge-multiple: true
+      - name: Montar o manifesto
+        id: manifest
+        run: |
+          count=$(find descriptors -name '*.json' 2>/dev/null | wc -l)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [ "$count" -gt 0 ]; then
+            jq -s '{repo: "${{ github.repository }}", sha: "${{ github.sha }}", artifacts: .}' descriptors/*.json > ci-manifest.json
+          fi
+      - name: Publicar o manifesto na release latest
+        if: steps.manifest.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Este job NÃO faz checkout: todo `gh release` aqui nomeia
+        # o repo explicitamente com --repo, senão o `gh` morre com
+        # "not a git repository" (provado no cccp, run 50831801296).
+        run: |
+          gh release view latest --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create latest --repo "${{ github.repository }}" --prerelease --title "latest (CI)"
+          gh release upload latest ci-manifest.json --clobber --repo "${{ github.repository }}"
+      - name: Notificar o Gossnab (ci_ready)
+        if: steps.manifest.outputs.count != '0'
+        run: |
+          token=$(curl -s -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${{ vars.GOSSNAB_AUDIENCE }}" | jq -r .value)
+          curl -fsS -X POST "${{ vars.GOSSNAB_URL }}/api/v1/webhooks/github" \
+            -H "X-GitHub-Event: ci_ready" \
+            -H "Authorization: Bearer $token" \
+            -H "Content-Type: application/json" \
+            --data-binary @ci-manifest.json

@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0] - 2026-12-27
+
+### Features
+- adotar ci_ready na publicacao do site (ref #36 - ph5)
+
+### Documentation
+- especificar adocao ci_ready na publicacao do site (ref #36 - ph3)
+
+### Testing
+- mutacao da auditoria ci_ready executada (ref #36 - ph7)
+- teste vermelho da adocao ci_ready do site (ref #36 - ph4)
+
+### Maintenance
+- portao de qualidade da adocao ci_ready (ref #36 - ph8)
 ## [Unreleased]
 
 ### Features
