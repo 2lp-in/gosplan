@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Features
+- **rules:** cláusula de desacoplamento dos workflows mecanizada — nova §11 e regra GOSPLAN-016 `CI-WORKFLOW-DECOUPLING` em `rules.toml` e locale pt-br (closes #32)
+
 ### Documentation
 - **spec:** definição única do laudo ph9 e taxonomia mecanizável de tickets — nova §3.8 e regra GOSPLAN-013 (closes #29)
 
