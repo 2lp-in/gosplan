@@ -160,6 +160,9 @@ Para mitigar quebras silenciosas e garantir resiliência e fail-fast em sistemas
 2. **Padrão Consumidor (`docs/external/<provedor>.yaml`):**
    - Todo serviço ou ferramenta consumidora de APIs (internas ou forjas de terceiros como Forgejo, GitHub, SourceHut) DEVE versionar o snapshot contratual esperado em `docs/external/<provedor>.yaml`.
    - O cliente de consumo DEVE adotar deserialização estrita com *fail-fast* (ex.: `#[serde(deny_unknown_fields)]`), garantindo que campos ausentes ou corrompidos falhem ruidosamente na entrada.
+4. **Mecanização no Catálogo (verificação mecânica desta seção):**
+   - **GOSPLAN-014 (`project`):** existindo contrato de provedor, ele é o arquivo canônico único `docs/openapi.yaml` (vedado o concorrente `docs/openapi.yml`, unicidade canônica), declara `openapi: 3.1` e contém `paths:` — a derivação *type-first* e a geração/validação nos testes de integração são o rito que produz o arquivo; a regra confere a forma publicada do contrato.
+   - **GOSPLAN-015 (`project`):** existindo consumo de API, o snapshot vive em `docs/external/` com ao menos um arquivo `.yaml` (vedado `.yml` concorrente) e o código do consumidor contém deserialização estrita (`deny_unknown_fields`) — sem snapshot versionado ou sem deserialização estrita, a conformidade falha ruidosamente (fail-fast).
 3. **Propagação Automatizada em Cascata:**
    - O gestor de CD e orquestração contínua (Kombinat) DEVE incluir atualizações de `docs/openapi.yaml` a montante no ciclo de propagação automática em cascata, sincronizando `docs/external/<provedor>.yaml` nos repositórios a jusante e disparando seus testes de conformidade.
 
@@ -212,6 +215,8 @@ Para mitigar quebras silenciosas e garantir resiliência e fail-fast em sistemas
 | **GOSPLAN-011** | `REMOTES-AND-INBOX-QUARANTINE` | `project` | `error` | Forja canônica única, push desativado em mirrors e quarentena de branches em `inbox/`. |
 | **GOSPLAN-012** | `RED-PROOF-GATE` | `git-history` | `error` | Portão da prova de vermelho: branch de ciclo completo (`feat`, `fix`, `perf`, `refactor`) com commit de Fase 5 exige commit de Fase 4 anterior do mesmo ticket; teste sem asserção não produz vermelho válido. |
 | **GOSPLAN-013** | `TICKET-TAXONOMY-ATOMIC-REFERENCE` | `commit-msg` | `error` | Histórico atômico da taxonomia (§3.8): o commit referencia somente o ticket de entrega da própria branch (`ref #<id>`/`closes #<id>` da branch); referenciar agregador, épico ou outro ticket no commit é não conformidade. |
+| **GOSPLAN-014** | `PROVIDER-OPENAPI-31-TYPE-FIRST` | `project` | `error` | Contrato de provedor (§6): `docs/openapi.yaml` canônico único (sem `docs/openapi.yml` concorrente), declarando OpenAPI 3.1 e `paths:`. |
+| **GOSPLAN-015** | `CONSUMER-EXTERNAL-SNAPSHOT-STRICT` | `project` | `error` | Contrato de consumidor (§6): snapshot versionado em `docs/external/*.yaml` e deserialização estrita (`deny_unknown_fields`) presente no código do consumidor. |
 | **GOSPLAN-016** | `CI-WORKFLOW-DECOUPLING` | `project` | `error` | Workflows desacoplados da infraestrutura do operador (§11): a superfície de checks de clone (`.github/workflows/ci.yml`) tem guarda de servidor canônica e nenhum endereço da infraestrutura do operador (`*.2lp.in`) hardcoded. |
 
 ### 10.1 Severidades em Camadas do Catálogo
@@ -233,8 +238,9 @@ As severidades abaixo aplicam a diretriz em camadas da GOST (§17): `error` é r
 | **GOSPLAN-011** | `error` | `error` | (c) Espelho com push ativo é risco de segurança e de fronteira da forja canônica. |
 | **GOSPLAN-012** | `error` | `error` | (a) Fase 5 sem prova de vermelho anterior anula o portão central do ciclo completo. |
 | **GOSPLAN-013** | — | `error` | (a) Commit que referencia agregador, épico ou outro ticket rompe a atomicidade do histórico e a rastreabilidade ticket–branch–ciclo da taxonomia (§3.8). |
+| **GOSPLAN-014** | — | `error` | (d) O contrato OpenAPI 3.1 do provedor é contrato com consumidores e com as demais camadas; versão ou nome de arquivo divergente quebra o consumo em cascata. |
+| **GOSPLAN-015** | — | `error` | (d) Snapshot de consumidor sem versionamento ou sem deserialização estrita admite quebra silenciosa de contrato, contra o fail-fast do §6. |
 | **GOSPLAN-016** | — | `error` | (b)+(d) Workflow acoplado à infraestrutura do operador quebra o contrato de clone da fábrica (§11): quem clona sem a infraestrutura tem direito à esteira verde. |
-
 ---
 
 ## 11. Desacoplamento dos Workflows da Infraestrutura do Operador
@@ -244,4 +250,4 @@ Decisão estratégica registrada em 2026-12-21: os workflows de CI da fábrica s
 1. **Nada de endereço do operador hardcoded:** endereços de serviços da fábrica (ex.: Gossnab), registros de imagem, nomes de imagem e destinos de artefato vêm de **variáveis do repositório** ou do **contexto do próprio repositório** (`github.repository` e derivados). Endereço da infraestrutura do operador escrito literalmente no workflow é não conformidade.
 2. **Skip verde:** passo que depende de variável não configurada é **pulado como verde** (skip ≠ falha) — a ausência da infraestrutura do operador nunca reprova a esteira de quem só clonou o projeto.
 3. **Verificação de conformidade — clone limpo verde:** um clone limpo do repositório, **sem nenhuma variável da fábrica configurada**, executa a esteira e ela termina **verde**. É este o teste da cláusula: se o clone limpo precisa da infraestrutura do operador para passar, o workflow está acoplado e a cláusula está violada.
-4. **Mecanização:** a regra de catálogo **GOSPLAN-016** (`project`) confere a superfície de checks voltada a clones (`.github/workflows/ci.yml`): guarda de servidor canônica presente e nenhum endereço `*.2lp.in` da infraestrutura do operador no arquivo. Os números GOSPLAN-014 e GOSPLAN-015 estão reservados ao ciclo do ticket #30 (contratos de API, §6), em curso em branch própria.
+4. **Mecanização:** a regra de catálogo **GOSPLAN-016** (`project`) confere a superfície de checks voltada a clones (`.github/workflows/ci.yml`): guarda de servidor canônica presente e nenhum endereço `*.2lp.in` da infraestrutura do operador no arquivo. Os números GOSPLAN-014 e GOSPLAN-015 são do ciclo do ticket #30 (contratos de API, §6), já mergeado.
