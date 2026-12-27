@@ -60,3 +60,8 @@ ERR_REMOTE_MIRROR_PUSH_ACTIVE = "O espelho remoto '{remote}' deve ter a URL de p
 description = "Portão da prova de vermelho: branches de ciclo completo (feat, fix, perf, refactor) com commit de Fase 5 exigem commit de Fase 4 anterior do mesmo ticket"
 [rules.GOSPLAN-012.messages]
 ERR_RED_PROOF_MISSING = "A branch '{branch}' possui commit de Fase 5 sem commit anterior de Fase 4 (prova de vermelho) do mesmo ticket"
+
+[rules.GOSPLAN-013]
+description = "Taxonomia atômica de tickets (§3.8): o commit de fase referencia somente o ticket de entrega da própria branch, nunca agregador, épico ou outro ticket"
+[rules.GOSPLAN-013.messages]
+ERR_NON_ATOMIC_TICKET_REFERENCE = "O cabeçalho '{header}' referencia ticket diverso do ticket de entrega da branch '{branch}' (histórico atômico: agregador/épico nunca são referenciados por commits de fase)"

@@ -1,5 +1,5 @@
 # GOSPLAN v1.3.0 — Regras Estratégicas (rules.toml)
-# Tier 2: Diretrizes Estratégicas Plurianuais (12 Regras Canônicas)
+# Tier 2: Diretrizes Estratégicas Plurianuais (13 Regras Canônicas)
 
 [rules.GOSPLAN-001]
 name = "TICKET-REQUIRED-BEFORE-ACTION"
@@ -255,3 +255,34 @@ return true
 '''
 [rules.GOSPLAN-012.messages]
 ERR_RED_PROOF_MISSING = "Branch '{branch}' has a Phase 5 commit without a prior Phase 4 red-proof commit for the same ticket"
+
+[rules.GOSPLAN-013]
+name = "TICKET-TAXONOMY-ATOMIC-REFERENCE"
+severity = "error"
+scope = "commit-msg"
+docs_url = "https://gosplan.2lp.in/1.3.0/rules/GOSPLAN-013"
+description = "Atomic ticket taxonomy (SPEC 3.8): a phase commit must reference only the delivery ticket of its own branch, never an aggregator, epic or another ticket"
+script = '''
+local branch = gost.git_branch() or ""
+local tid = branch:match("^%a+/(%d+)%-")
+if not tid then
+    return true
+end
+local commits = gost.git_commits(1)
+if #commits > 0 then
+    local header = commits[1].header or ""
+    for ref in header:gmatch("%(ref #(%d+)") do
+        if ref ~= tid then
+            return false, "ERR_NON_ATOMIC_TICKET_REFERENCE", { header = header, branch = branch }
+        end
+    end
+    for ref in header:gmatch("%(closes #(%d+)") do
+        if ref ~= tid then
+            return false, "ERR_NON_ATOMIC_TICKET_REFERENCE", { header = header, branch = branch }
+        end
+    end
+end
+return true
+'''
+[rules.GOSPLAN-013.messages]
+ERR_NON_ATOMIC_TICKET_REFERENCE = "Commit header '{header}' references a ticket other than the delivery ticket of branch '{branch}' (atomic history: aggregator/epic are never referenced by phase commits)"
