@@ -160,6 +160,9 @@ Para mitigar quebras silenciosas e garantir resiliência e fail-fast em sistemas
 2. **Padrão Consumidor (`docs/external/<provedor>.yaml`):**
    - Todo serviço ou ferramenta consumidora de APIs (internas ou forjas de terceiros como Forgejo, GitHub, SourceHut) DEVE versionar o snapshot contratual esperado em `docs/external/<provedor>.yaml`.
    - O cliente de consumo DEVE adotar deserialização estrita com *fail-fast* (ex.: `#[serde(deny_unknown_fields)]`), garantindo que campos ausentes ou corrompidos falhem ruidosamente na entrada.
+4. **Mecanização no Catálogo (verificação mecânica desta seção):**
+   - **GOSPLAN-014 (`project`):** existindo contrato de provedor, ele é o arquivo canônico único `docs/openapi.yaml` (vedado o concorrente `docs/openapi.yml`, unicidade canônica), declara `openapi: 3.1` e contém `paths:` — a derivação *type-first* e a geração/validação nos testes de integração são o rito que produz o arquivo; a regra confere a forma publicada do contrato.
+   - **GOSPLAN-015 (`project`):** existindo consumo de API, o snapshot vive em `docs/external/` com ao menos um arquivo `.yaml` (vedado `.yml` concorrente) e o código do consumidor contém deserialização estrita (`deny_unknown_fields`) — sem snapshot versionado ou sem deserialização estrita, a conformidade falha ruidosamente (fail-fast).
 3. **Propagação Automatizada em Cascata:**
    - O gestor de CD e orquestração contínua (Kombinat) DEVE incluir atualizações de `docs/openapi.yaml` a montante no ciclo de propagação automática em cascata, sincronizando `docs/external/<provedor>.yaml` nos repositórios a jusante e disparando seus testes de conformidade.
 
@@ -195,7 +198,7 @@ Para mitigar quebras silenciosas e garantir resiliência e fail-fast em sistemas
 
 ---
 
-## 10. Catálogo Canônico de Diretrizes Estratégicas (GOSPLAN-001 a GOSPLAN-013)
+## 10. Catálogo Canônico de Diretrizes Estratégicas (GOSPLAN-001 a GOSPLAN-015)
 
 | ID | Nome Canônico | Escopo | Severidade | Descrição Sumária |
 | :--- | :--- | :--- | :--- | :--- |
@@ -212,6 +215,8 @@ Para mitigar quebras silenciosas e garantir resiliência e fail-fast em sistemas
 | **GOSPLAN-011** | `REMOTES-AND-INBOX-QUARANTINE` | `project` | `error` | Forja canônica única, push desativado em mirrors e quarentena de branches em `inbox/`. |
 | **GOSPLAN-012** | `RED-PROOF-GATE` | `git-history` | `error` | Portão da prova de vermelho: branch de ciclo completo (`feat`, `fix`, `perf`, `refactor`) com commit de Fase 5 exige commit de Fase 4 anterior do mesmo ticket; teste sem asserção não produz vermelho válido. |
 | **GOSPLAN-013** | `TICKET-TAXONOMY-ATOMIC-REFERENCE` | `commit-msg` | `error` | Histórico atômico da taxonomia (§3.8): o commit referencia somente o ticket de entrega da própria branch (`ref #<id>`/`closes #<id>` da branch); referenciar agregador, épico ou outro ticket no commit é não conformidade. |
+| **GOSPLAN-014** | `PROVIDER-OPENAPI-31-TYPE-FIRST` | `project` | `error` | Contrato de provedor (§6): `docs/openapi.yaml` canônico único (sem `docs/openapi.yml` concorrente), declarando OpenAPI 3.1 e `paths:`. |
+| **GOSPLAN-015** | `CONSUMER-EXTERNAL-SNAPSHOT-STRICT` | `project` | `error` | Contrato de consumidor (§6): snapshot versionado em `docs/external/*.yaml` e deserialização estrita (`deny_unknown_fields`) presente no código do consumidor. |
 
 ### 10.1 Severidades em Camadas do Catálogo
 
@@ -232,3 +237,5 @@ As severidades abaixo aplicam a diretriz em camadas da GOST (§17): `error` é r
 | **GOSPLAN-011** | `error` | `error` | (c) Espelho com push ativo é risco de segurança e de fronteira da forja canônica. |
 | **GOSPLAN-012** | `error` | `error` | (a) Fase 5 sem prova de vermelho anterior anula o portão central do ciclo completo. |
 | **GOSPLAN-013** | — | `error` | (a) Commit que referencia agregador, épico ou outro ticket rompe a atomicidade do histórico e a rastreabilidade ticket–branch–ciclo da taxonomia (§3.8). |
+| **GOSPLAN-014** | — | `error` | (d) O contrato OpenAPI 3.1 do provedor é contrato com consumidores e com as demais camadas; versão ou nome de arquivo divergente quebra o consumo em cascata. |
+| **GOSPLAN-015** | — | `error` | (d) Snapshot de consumidor sem versionamento ou sem deserialização estrita admite quebra silenciosa de contrato, contra o fail-fast do §6. |

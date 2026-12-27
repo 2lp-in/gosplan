@@ -30,7 +30,7 @@ echo "================================================================="
 check "1. Verificando existência de rules.toml" test -f "$RULES_TOML"
 check "2. Verificando existência de locales/pt-br.toml" test -f "$LOC_FILE"
 
-check "3. Verificando as 13 regras estratégicas canônicas (GOSPLAN-001 a 013)" python3 -c '
+check "3. Verificando as 15 regras estratégicas canônicas (GOSPLAN-001 a 015)" python3 -c '
 import re
 import tomllib
 
@@ -51,9 +51,11 @@ expected_rules = {
     "GOSPLAN-011": "REMOTES-AND-INBOX-QUARANTINE",
     "GOSPLAN-012": "RED-PROOF-GATE",
     "GOSPLAN-013": "TICKET-TAXONOMY-ATOMIC-REFERENCE",
+    "GOSPLAN-014": "PROVIDER-OPENAPI-31-TYPE-FIRST",
+    "GOSPLAN-015": "CONSUMER-EXTERNAL-SNAPSHOT-STRICT",
 }
 
-assert len(rules) == 13, f"Contagem deve ser 13 regras estratégicas, obtido: {len(rules)}"
+assert len(rules) == 15, f"Contagem deve ser 15 regras estratégicas, obtido: {len(rules)}"
 for r_id, exp_name in expected_rules.items():
     assert r_id in rules, f"Regra {r_id} ausente"
     assert re.match(r"^GOSPLAN-\d{3}$", r_id), f"ID deve ser tridigital: {r_id}"
@@ -67,16 +69,20 @@ for r_id, exp_name in expected_rules.items():
     assert "https://gosplan.2lp.in/1.3.0/rules/" in r_data.get("docs_url", ""), f"docs_url deve apontar para 1.3.0 em {r_id}"
 assert ".gost/profile.toml" in rules["GOSPLAN-010"]["script"], "GOSPLAN-010 deve ler .gost/profile.toml"
 assert "GOSTVER" not in rules["GOSPLAN-010"]["script"], "GOSPLAN-010 não deve depender de GOSTVER legado"
+assert "docs/openapi.yaml" in rules["GOSPLAN-014"]["script"], "GOSPLAN-014 deve conferir docs/openapi.yaml"
+assert "3%.1" in rules["GOSPLAN-014"]["script"] or "3.1" in rules["GOSPLAN-014"]["script"], "GOSPLAN-014 deve exigir OpenAPI 3.1"
+assert "docs/external" in rules["GOSPLAN-015"]["script"], "GOSPLAN-015 deve conferir docs/external"
+assert "deny_unknown_fields" in rules["GOSPLAN-015"]["script"], "GOSPLAN-015 deve exigir deny_unknown_fields"
 '
 
-check "4. Verificando paridade em locales/pt-br.toml para 13 regras" python3 -c '
+check "4. Verificando paridade em locales/pt-br.toml para 15 regras" python3 -c '
 import tomllib
 with open("'$RULES_TOML'", "rb") as f:
     canon = tomllib.load(f).get("rules", {})
 with open("'$LOC_FILE'", "rb") as f:
     loc = tomllib.load(f).get("rules", {})
 
-assert len(loc) == 13, f"Locale pt-br deve conter 13 regras, obtido: {len(loc)}"
+assert len(loc) == 15, f"Locale pt-br deve conter 15 regras, obtido: {len(loc)}"
 for r_id in canon.keys():
     assert r_id in loc, f"Regra {r_id} ausente no locale"
     assert "description" in loc[r_id], f"description ausente em {r_id} no locale"
