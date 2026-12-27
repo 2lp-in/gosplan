@@ -79,6 +79,16 @@ assert "docs/external/<provedor>.yaml" in text
 assert "deny_unknown_fields" in text
 '
 
+check "16. Verificando definição única do laudo ph9 (§3.8)" grep -qi "Definição Única do Laudo da Fase 9" "$SPEC_FILE"
+check "17. Verificando taxonomia mecanizável: agregador, Pai e lista viva (§3.8)" python3 -c '
+with open("'$SPEC_FILE'") as f:
+    text = f.read()
+assert "Pai: #<id>" in text
+assert "Lista viva" in text
+assert "GOSPLAN-013" in text
+assert "Julgamento" in text
+'
+
 echo "================================================================="
 if [ "$FAIL" -gt 0 ]; then
     echo "💥 $FAIL TESTE(S) FALHARAM."
