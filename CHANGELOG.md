@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Features
+- **rules:** regras de contrato de API mecanizadas — GOSPLAN-014 (provedor OpenAPI 3.1) e GOSPLAN-015 (consumidor com snapshot `docs/external` e `deny_unknown_fields`) em `rules.toml` e locale pt-br (closes #30)
+
 ### Documentation
 - **spec:** definição única do laudo ph9 e taxonomia mecanizável de tickets — nova §3.8 e regra GOSPLAN-013 (closes #29)
 
