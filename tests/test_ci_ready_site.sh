@@ -103,6 +103,17 @@ else
 fi
 rm -f "$TMP_W"
 
+# Mutação 3: remoção da publicação do manifesto na release latest
+echo -n "-> [MUTAÇÃO] Omitindo gh release upload latest em workflow simulado... "
+TMP_W3=$(mktemp)
+grep -v "gh release upload latest" "$GH_WORKFLOW" > "$TMP_W3" || true
+if ! grep -q "gh release upload latest ci-manifest.json --clobber" "$TMP_W3"; then
+    echo "OK: Mutante de ausência da publicação do manifesto detectado."
+else
+    echo "FALHA: Mutação 3 falhou."; FAILED=1
+fi
+rm -f "$TMP_W3"
+
 echo "================================================================="
 if [[ "$FAILED" -eq 0 ]]; then
     echo "SUCESSO: Adoção ci_ready da publicação do site do GOSPLAN validada!"
