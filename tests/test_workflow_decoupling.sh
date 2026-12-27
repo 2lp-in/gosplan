@@ -16,3 +16,22 @@ assert "Desacoplamento dos Workflows" in spec
 assert "clone limpo" in spec.lower()
 print("OK: GOSPLAN-016 presente e clausula do clone limpo verde registrada")
 '
+# Mutação (ph7): mutantes da regra de desacoplamento devem ser detectados
+python3 -c '
+import copy, tomllib
+with open("'"$ROOT_DIR"'/rules.toml", "rb") as f:
+    rules = tomllib.load(f).get("rules", {})
+def detected(mut):
+    try:
+        assert "GOSPLAN-016" in mut
+        assert ".github/workflows/ci.yml" in mut["GOSPLAN-016"]["script"]
+        assert "2lp" in mut["GOSPLAN-016"]["script"]
+        return False
+    except AssertionError:
+        return True
+m1 = copy.deepcopy(rules); del m1["GOSPLAN-016"]
+assert detected(m1), "Mutante sem GOSPLAN-016 nao detectado"
+m2 = copy.deepcopy(rules); m2["GOSPLAN-016"]["script"] = m2["GOSPLAN-016"]["script"].replace("2lp", "example")
+assert detected(m2), "Mutante sem vedacao 2lp nao detectado"
+print("OK: mutantes de desacoplamento detectados (ph7)")
+'
